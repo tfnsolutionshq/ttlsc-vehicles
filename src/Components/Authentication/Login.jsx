@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { FaShieldAlt, FaMapMarkerAlt } from 'react-icons/fa'
 import coatOfArm from '../../assets/coatofarm.png'
 import truckVideo from '../../assets/truckvideo.mp4'
@@ -36,9 +36,10 @@ function Login() {
       }
 
       const data = await res.json()
-      // Persist token and role
+      // Persist token, role, and email
       localStorage.setItem('auth_token', data?.token || '')
       localStorage.setItem('user_role', data?.user?.role || '')
+      localStorage.setItem('user_email', data?.user?.email || '')
 
       // Redirect to 2FA
       navigate('/2fa')
@@ -51,6 +52,13 @@ function Login() {
 
   return (
     <div className="min-h-screen relative flex items-center justify-center p-4">
+      {/* Back to home */}
+      <Link
+        to="/"
+        className="absolute top-4 left-4 z-20 text-sm text-white/90 hover:text-white flex items-center gap-1"
+      >
+        ← Back to home
+      </Link>
       {/* Background Video */}
       <video
         autoPlay

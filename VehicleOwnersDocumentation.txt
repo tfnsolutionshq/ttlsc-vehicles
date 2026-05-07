@@ -1,0 +1,155 @@
+Vehicle Owners Management: Stakeholder Onboarding, Fleet & Lifecycle
+====================================================================
+
+A blueprint for onboarding, lifecycle management, and operations for vehicle owners—entities that own tankers/vehicles used in haulage.
+
+-------------------------------------------------------------------------------
+
+1. Role Definition & Scope
+----------------------------
+
+Role            | Description                                           | Primary Data Owner   | Key Outcomes
+Vehicle Owner   | Entity (person or organization) that owns tankers/vehicles  | Fleet/Tanker Fleet   | Fleet registration, vehicle-linked waybills, maintenance, compliance
+
+-------------------------------------------------------------------------------
+
+2. High-Level Architecture
+---------------------------
+
++----------------------------------------------------------+
+|              VEHICLE OWNER MANAGEMENT SYSTEM              |
++----------------------------------------------------------+
+|  Onboarding (KYC/Docs) -> Verification -> Approval -> Active -> Lifecycle   |
++----------------------------------------------------------+
+|   Vehicle Owners                                         |
+|   - Stakeholder (person or organization)                 |
+|   - Vehicles (plate, type, capacity, insurance, fitness) |
+|   - Documents                                            |
++----------------------------------------------------------+
+
+- Single source of truth: One stakeholder record per person/entity with a vehicle owner profile.
+- Profile links to one or more vehicles (fleet).
+
+-------------------------------------------------------------------------------
+
+3. Data Model
+-------------
+
+3.1 Base Stakeholder (Person or Organization)
+
+- Stakeholder ID (system)
+- Type: person | organization
+- For person: Full name, phone, email, address (and optional ID type/number, DOB, etc.).
+- For organization: Legal name, registration number, tax ID, address, contact person(s), signatory.
+- Status: pending | verified | active | suspended | rejected | inactive | expired
+- Created/updated timestamps, created_by, verification_notes
+
+3.2 Vehicle Owner Profile (extends Stakeholder)
+
+- Stakeholder ID (FK)
+- Vehicle(s) (one-to-many): plate, type, capacity, tanker details, insurance expiry, fitness expiry, status
+- Fleet name (optional)
+- Insurance and compliance documents (per vehicle or fleet-level)
+- Designated drivers (optional link to driver stakeholder IDs; for future use)
+- Status: pending | pending_verification | verified | active | suspended | rejected | expired | inactive
+
+-------------------------------------------------------------------------------
+
+4. Onboarding Flow
+-------------------
+
+4.1 Vehicle Owner Onboarding
+
+1. Registration
+   - Create base stakeholder (person or organization): name, contact, address.
+   - Create vehicle owner profile.
+   - Add vehicle(s): plate, type, capacity, tanker info, insurance expiry, fitness expiry.
+   - Upload: vehicle registration, insurance, fitness certificate; for organizations: certificate of incorporation.
+   - Optional: fleet name, designated contacts.
+
+2. Validation
+   - Plate uniqueness, document expiry, insurance and fitness validity.
+   - Duplicate entity check where applicable.
+
+3. Approval
+   - Status -> active. Vehicles appear in Tanker Fleet, waybills, unlock requests.
+
+4. Post-approval
+   - Owner can log in (if they have portal access).
+   - Vehicles available for waybills, trips, reports.
+
+-------------------------------------------------------------------------------
+
+5. Lifecycle & Status Management
+---------------------------------
+
+5.1 Statuses (Unified)
+
+- pending – Just registered, not yet submitted for verification.
+- pending_verification – Submitted; awaiting admin/document check.
+- verified – Documents verified; not yet fully active (optional step).
+- active – Fully operational.
+- suspended – Temporarily barred (reason + expiry date if applicable).
+- rejected – Onboarding rejected (reason stored).
+- expired – License/fitness/insurance expired.
+- inactive – Voluntarily or administratively deactivated.
+
+5.2 Transitions & Rules
+
+- Only admin or designated verifiers can: pending_verification -> verified/active/rejected.
+- Suspension must require reason, optional end date, and audit log.
+- Expiry: system can auto-move to expired when insurance/fitness expires; notifications 30/7/1 day before.
+- Reactivation: from suspended/inactive/expired via re-verification (e.g. new documents) and approval.
+
+5.3 Notifications
+
+- Email/SMS on: submission, approval, rejection, suspension, approaching expiry, expiry.
+- In-app notifications and (optional) audit log visibility for the stakeholder.
+
+-------------------------------------------------------------------------------
+
+6. Ongoing Management
+----------------------
+
+6.1 Vehicle Owners
+
+- Vehicle CRUD: add/edit/retire vehicles; update insurance, fitness.
+- Document renewal: insurance, fitness, registration.
+- Fleet name and contact updates.
+- Waybills/trips: filter by vehicle/owner; reports.
+
+-------------------------------------------------------------------------------
+
+7. Permissions & Access Control
+-------------------------------
+
+- Admin: Full access to onboarding, verification, approval, suspension, and vehicle owners.
+- Fleet/operations: Manage vehicle owners and their vehicles.
+- Stakeholders (self-service): Limited to own profile, document upload, view status and (where applicable) waybills/trips. No approval actions.
+
+Use role-based access control (RBAC) with a clear permission matrix (e.g. vehicle_owner.approve, vehicle_owner.view).
+
+-------------------------------------------------------------------------------
+
+8. Implementation Checklist
+---------------------------
+
+[ ] Data model: Base stakeholder + vehicle owner profile with vehicles.
+[ ] Onboarding APIs: Create/update stakeholder + profile; document upload; submit for verification.
+[ ] Verification workflow: Queue, assign to verifier, approve/reject with reason.
+[ ] Status engine: Transitions, expiry cron, notifications.
+[ ] Role-based UI: Registration forms, dashboards, list/detail views, document renewal reminders.
+[ ] Reporting: Counts by status; expiry reports; audit log export.
+[ ] Notifications: Email/SMS and in-app for key events and expiries.
+
+-------------------------------------------------------------------------------
+
+9. Summary
+----------
+
+- One base stakeholder per vehicle owner (person or organization), with a vehicle owner profile and one or more vehicles.
+- Strict onboarding: document upload -> validation -> verification -> approval -> active.
+- Unified status lifecycle with clear transitions and expiry handling.
+- Ongoing management: profile/documents, vehicles, renewals, waybills/trips.
+
+This provides a robust foundation for managing vehicle owners from onboarding through daily operations.

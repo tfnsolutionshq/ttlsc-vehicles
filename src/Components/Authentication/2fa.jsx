@@ -30,7 +30,6 @@ function TwoFactor() {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    // Accept any 6-digit code and redirect to dashboard
     const fullCode = code.join('')
     if (fullCode.length === 6) {
       navigate('/dashboard')
